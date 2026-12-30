@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>BtrDriver</AssemblyName>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <SPTPath Condition="'$(SPTPath)' == ''">C:\SPT</SPTPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/BtrDriver</PathMap>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <PluginFolder>BepInEx\plugins\VTTodorov-BtrDriver</PluginFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Reference Include="$(SPTPath)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\core\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\core\SemanticVersioning.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
+    <Reference Include="$(SPTPath)\BepInEx\interop\*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="PackRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\obj\package" />
+    <Copy SourceFiles="$(TargetPath);LICENSE;README.md" DestinationFolder="$(MSBuildProjectDirectory)\obj\package\$(PluginFolder)" />
+    <MakeDir Directories="$(MSBuildProjectDirectory)\release" />
+    <ZipDirectory SourceDirectory="$(MSBuildProjectDirectory)\obj\package" DestinationFile="$(MSBuildProjectDirectory)\release\VTTodorov-BtrDriver-$(Version).zip" Overwrite="true" />
+  </Target>
+
+  <Target Name="InstallMod" AfterTargets="Build" Condition="'$(Install)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SPTPath)\$(PluginFolder)" />
+  </Target>
+</Project>
